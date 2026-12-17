@@ -58,3 +58,11 @@ dmypy.json
 .ruff_cache
 .pytest_cache
 .mypy_cache
+
+# Git working files
+tmp/commit_msg.tmp
+PLAN.md
+HANDOFF.md
+/PLAN_*.md
+/tickets/
+claude-plans
