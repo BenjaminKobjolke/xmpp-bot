@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import logging
+import ssl
 import uuid
 from collections.abc import Awaitable, Callable
 from pathlib import Path
@@ -19,6 +20,7 @@ from .config.constants import (
     ERR_NOT_INITIALIZED,
     ERR_SEND_FAILED,
     LOG_AUTH_SUCCESS,
+    LOG_CERT_NOT_VERIFIED,
     LOG_CONFLICT_DETECTED,
     LOG_CONNECTED,
     LOG_CONNECTING,
@@ -197,16 +199,24 @@ class XmppBot:
         resource = f"{self._settings.resource}-{uuid.uuid4().hex[:8]}"
         return f"{self._settings.jid}/{resource}"
 
+    def _create_client(self) -> ClientXMPP:
+        """Create a slixmpp client, honouring the verify_cert setting."""
+        assert self._settings is not None
+        client = ClientXMPP(self._unique_jid(), self._settings.password)
+        if not self._settings.verify_cert:
+            logger.warning(LOG_CERT_NOT_VERIFIED)
+            # check_hostname must be off before verify_mode can be CERT_NONE
+            client.ssl_context.check_hostname = False
+            client.ssl_context.verify_mode = ssl.CERT_NONE
+        return client
+
     async def _connect(self) -> None:
         """Establish connection to the XMPP server."""
         assert self._settings is not None
 
         logger.info(LOG_CONNECTING.format(jid=self._settings.jid))
 
-        self._client = ClientXMPP(
-            self._unique_jid(),
-            self._settings.password,
-        )
+        self._client = self._create_client()
 
         # Register event handlers
         self._client.add_event_handler("session_start", self._on_session_start)
@@ -350,10 +360,7 @@ class XmppBot:
                 self._session_started = False
                 self._auth_error = None
 
-                self._client = ClientXMPP(
-                    self._unique_jid(),
-                    self._settings.password,
-                )
+                self._client = self._create_client()
 
                 # Re-register event handlers
                 self._client.add_event_handler("session_start", self._on_session_start)

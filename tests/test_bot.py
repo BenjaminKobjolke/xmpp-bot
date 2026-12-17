@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ssl
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -174,3 +175,25 @@ class TestSettings:
         bot = XmppBot.get_instance()
         with pytest.raises(NotInitializedError):
             _ = bot.settings
+
+
+class TestCertificateVerification:
+    """Test the verify_cert setting against a real slixmpp client."""
+
+    @pytest.mark.parametrize(
+        ("verify_cert", "mode"), [(True, ssl.CERT_REQUIRED), (False, ssl.CERT_NONE)]
+    )
+    async def test_verify_cert(self, verify_cert: bool, mode: ssl.VerifyMode) -> None:
+        """Verification is on by default and only off when explicitly disabled."""
+        bot = XmppBot.get_instance()
+        bot._settings = Settings(
+            jid="bot@example.com",
+            password="secret",
+            default_receiver="user@example.com",
+            verify_cert=verify_cert,
+        )
+
+        client = bot._create_client()
+
+        assert client.ssl_context.verify_mode == mode
+        assert client.ssl_context.check_hostname is verify_cert

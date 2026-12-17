@@ -43,6 +43,7 @@ class TestSettingsValidation:
         assert minimal_settings.send_delay == DEFAULT_SEND_DELAY
         assert minimal_settings.resource == DEFAULT_RESOURCE
         assert minimal_settings.debug is False
+        assert minimal_settings.verify_cert is True
 
     def test_missing_jid(self) -> None:
         """Test that missing JID raises ValueError."""

@@ -12,6 +12,7 @@ ENV_RETRY_DELAY = "XMPP_RETRY_DELAY"
 ENV_SEND_DELAY = "XMPP_SEND_DELAY"
 ENV_RESOURCE = "XMPP_RESOURCE"
 ENV_DEBUG = "XMPP_DEBUG"
+ENV_VERIFY_CERT = "XMPP_VERIFY_CERT"
 
 # Default values
 DEFAULT_CONNECT_TIMEOUT = 30
@@ -20,6 +21,7 @@ DEFAULT_RETRY_DELAY = 5.0
 DEFAULT_SEND_DELAY = 0.1
 DEFAULT_RESOURCE = "xmpp-bot"
 DEFAULT_DEBUG = False
+DEFAULT_VERIFY_CERT = True
 MAX_RECONNECT_DELAY = 300
 
 # Error messages
@@ -38,6 +40,7 @@ ERR_HANDLER_NOT_FOUND = "Handler '{name}' not found"
 
 # Log messages
 LOG_CONNECTING = "Connecting to XMPP server as {jid}..."
+LOG_CERT_NOT_VERIFIED = "XMPP server certificate is NOT verified (verify_cert=False)"
 LOG_CONNECTED = "Connected to XMPP server"
 LOG_AUTH_SUCCESS = "Authentication successful"
 LOG_DISCONNECTING = "Disconnecting from XMPP server..."

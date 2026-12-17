@@ -16,6 +16,7 @@ from .constants import (
     DEFAULT_RESOURCE,
     DEFAULT_RETRY_DELAY,
     DEFAULT_SEND_DELAY,
+    DEFAULT_VERIFY_CERT,
     ENV_ALLOWED_JIDS,
     ENV_BASE_URL,
     ENV_CONNECT_TIMEOUT,
@@ -27,6 +28,7 @@ from .constants import (
     ENV_RESOURCE,
     ENV_RETRY_DELAY,
     ENV_SEND_DELAY,
+    ENV_VERIFY_CERT,
     ERR_DEFAULT_RECEIVER_REQUIRED,
     ERR_INVALID_JID,
     ERR_JID_REQUIRED,
@@ -77,6 +79,7 @@ class Settings:
     send_delay: float = DEFAULT_SEND_DELAY
     resource: str = DEFAULT_RESOURCE
     debug: bool = DEFAULT_DEBUG
+    verify_cert: bool = DEFAULT_VERIFY_CERT
 
     def __post_init__(self) -> None:
         """Validate settings after initialization."""
@@ -147,6 +150,7 @@ class Settings:
         send_delay = float(os.getenv(ENV_SEND_DELAY, str(DEFAULT_SEND_DELAY)))
         resource = os.getenv(ENV_RESOURCE, DEFAULT_RESOURCE)
         debug = _parse_bool(os.getenv(ENV_DEBUG), DEFAULT_DEBUG)
+        verify_cert = _parse_bool(os.getenv(ENV_VERIFY_CERT), DEFAULT_VERIFY_CERT)
 
         return cls(
             jid=jid,
@@ -160,6 +164,7 @@ class Settings:
             send_delay=send_delay,
             resource=resource,
             debug=debug,
+            verify_cert=verify_cert,
         )
 
     @classmethod
@@ -206,4 +211,5 @@ class Settings:
             send_delay=send_val,
             resource=str(data.get("resource", DEFAULT_RESOURCE)),
             debug=bool(data.get("debug", DEFAULT_DEBUG)),
+            verify_cert=bool(data.get("verify_cert", DEFAULT_VERIFY_CERT)),
         )
