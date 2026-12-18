@@ -132,6 +132,10 @@ uv sync --all-extras
 # Run tests
 uv run pytest -v
 
+# Run the reconnect stress test (real DNS, about 1.5 minutes): checks that failing
+# reconnects keep clients, tasks and UDP sockets bounded
+tools\run_integration_tests.bat
+
 # Run linter
 uv run ruff check src/ tests/
 
@@ -157,9 +161,13 @@ xmpp-bot/
 │   ├── test_handlers.py
 │   ├── test_reconnection.py
 │   ├── test_finalizer.py
-│   └── test_settings.py
+│   ├── test_client_cleanup.py
+│   ├── test_settings.py
+│   └── integration/
+│       └── test_reconnect_resources.py
 └── tools/
-    └── tests.bat
+    ├── tests.bat
+    └── run_integration_tests.bat
 ```
 
 ## License

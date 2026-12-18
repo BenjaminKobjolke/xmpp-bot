@@ -253,11 +253,11 @@ class XmppBot:
         while not self._session_started and self._auth_error is None:
             await asyncio.sleep(0.1)
             if asyncio.get_event_loop().time() - start_time > timeout:
-                self._client.disconnect()
-                _neutralize_stream_finalizer(self._client)
+                self._cleanup_client()
                 raise ConnectionError(f"Connection timed out after {timeout} seconds")
 
         if self._auth_error:
+            self._cleanup_client()
             raise AuthenticationError(ERR_AUTH_FAILED.format(jid=self._settings.jid))
 
         logger.info(LOG_CONNECTED)
@@ -303,6 +303,14 @@ class XmppBot:
                 target.del_event_handler(event_name, handler)
         old_flag = self._disconnect_requested
         self._disconnect_requested = True
+        # disconnect() leaves a pending connection attempt running when there is no
+        # transport yet; that attempt retries DNS + connect forever on its own.
+        with contextlib.suppress(Exception):
+            target.cancel_connection_attempt()
+        # Repeating timers (keepalive pings) hold the client, so it is never freed.
+        for name in list(getattr(target, "scheduled_events", {})):
+            with contextlib.suppress(Exception):
+                target.cancel_schedule(name)
         with contextlib.suppress(Exception):
             target.disconnect()
         _neutralize_stream_finalizer(target)
@@ -669,8 +677,12 @@ class XmppBot:
         loop.run_forever()
 
     def disconnect(self) -> None:
-        """Disconnect the bot and release resources."""
-        if not self._initialized:
+        """Disconnect the bot and release resources.
+
+        Also runs after a failed initialize(): the client and reconnect task it
+        left behind would otherwise keep connecting in the background.
+        """
+        if not self._initialized and self._client is None and self._reconnect_task is None:
             return
 
         self._disconnect_requested = True
@@ -681,11 +693,7 @@ class XmppBot:
             self._reconnect_task.cancel()
             self._reconnect_task = None
 
-        if self._client and self._connected:
-            with contextlib.suppress(Exception):
-                self._client.disconnect()
-
-        _neutralize_stream_finalizer(self._client)
+        self._cleanup_client()
 
         self._connected = False
         self._initialized = False
